@@ -1,0 +1,446 @@
+<!-- templates/admin_pages/reading_stories.html -->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport"
+content="width=device-width, initial-scale=1.0">
+
+<title>Reading Stories - Admin</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+rel="stylesheet">
+
+<link rel="stylesheet"
+href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"/>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:'Poppins',sans-serif;
+}
+
+body{
+background:#caf0f8;
+display:flex;
+min-height:100vh;
+}
+
+.sidebar{
+width:260px;
+background:#03045e;
+color:white;
+padding:30px 20px;
+}
+
+.sidebar h2{
+margin-bottom:40px;
+font-size:24px;
+}
+
+.sidebar ul{
+list-style:none;
+}
+
+.sidebar ul li{
+margin:20px 0;
+}
+
+.sidebar ul li a{
+color:white;
+text-decoration:none;
+font-size:18px;
+display:block;
+transition:0.3s;
+}
+
+.sidebar ul li a:hover{
+color:#90e0ef;
+padding-left:10px;
+}
+
+.sidebar i{
+margin-right:10px;
+}
+
+.main{
+flex:1;
+padding:40px;
+}
+
+.topbar{
+background:white;
+padding:20px;
+border-radius:15px;
+display:flex;
+justify-content:space-between;
+align-items:center;
+margin-bottom:30px;
+box-shadow:0 3px 10px rgba(0,0,0,0.1);
+}
+
+.topbar h1{
+color:#03045e;
+}
+
+.card-grid{
+display:grid;
+grid-template-columns:repeat(auto-fill,280px);
+gap:20px;
+}
+
+.story-card{
+width:280px;
+background:white;
+padding:22px;
+border-radius:16px;
+border:1px solid #ececec;
+box-shadow:0 2px 8px #03045e;
+transition:0.2s;
+}
+
+.story-card:hover{
+transform:translateY(-4px);
+}
+
+.story-icon{
+font-size:34px;
+color:#444;
+margin-bottom:15px;
+}
+
+.story-card h3{
+font-size:20px;
+color:#222;
+margin-bottom:12px;
+}
+
+.story-card p{
+font-size:14px;
+line-height:1.7;
+color:#666;
+margin-bottom:15px;
+}
+
+.status{
+margin-top:10px;
+padding:10px;
+border-radius:10px;
+font-size:13px;
+font-weight:500;
+display:flex;
+align-items:center;
+gap:8px;
+}
+
+.active{
+background:#ecfdf5;
+color:#16a34a;
+}
+
+.inactive{
+background:#fef2f2;
+color:#dc2626;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="sidebar">
+
+<h2>
+<i class="fa-solid fa-book-open"></i>
+Admin Panel
+</h2>
+
+<ul>
+
+<li>
+<a href="{% url 'admin_dashboard' %}">
+<i class="fa-solid fa-chart-line"></i>
+Dashboard
+</a>
+</li>
+
+<li>
+<a href="{% url 'admin_students' %}">
+<i class="fa-solid fa-users"></i>
+Students
+</a>
+</li>
+
+<li>
+<a href="{% url 'admin_stories' %}">
+<i class="fa-solid fa-book"></i>
+Video Stories
+</a>
+</li>
+
+<li>
+<a href="{% url 'admin_reading_stories' %}">
+<i class="fa-solid fa-book-open-reader"></i>
+Reading Stories
+</a>
+</li>
+
+<li>
+<a href="{% url 'admin_reports' %}">
+<i class="fa-solid fa-chart-column"></i>
+Reports
+</a>
+</li>
+
+<li>
+<a href="{% url 'logout' %}">
+<i class="fa-solid fa-right-from-bracket"></i>
+Logout
+</a>
+</li>
+
+</ul>
+
+</div>
+
+<div class="main">
+
+<div class="topbar">
+
+<h1>
+<i class="fa-solid fa-book-open-reader"></i>
+Reading Stories
+</h1>
+
+<!-- REPLACE BUTTON -->
+
+<a href="{% url 'create_reading_story' %}"
+
+style="
+display:flex;
+align-items:center;
+gap:8px;
+
+padding:10px 16px;
+
+border:1px solid #03045e;
+border-radius:10px;
+
+background:#f5f5f5;
+color:#03045e;
+
+font-size:14px;
+font-weight:500;
+
+cursor:pointer;
+
+box-shadow:0 2px 6px rgba(0,0,0,0.05);
+
+transition:0.2s;
+
+text-decoration:none;
+">
+
+<i class="fa-solid fa-plus"></i>
+
+Create Reading Story
+
+</a>
+
+</div>
+<div class="card-grid">
+
+{% for story in stories %}
+
+<div class="story-card">
+
+<div class="story-icon">
+
+{% if story.category == "Adventure" %}
+
+<i class="fa-solid fa-compass"></i>
+
+{% elif story.category == "Fantasy" %}
+
+<i class="fa-solid fa-dragon"></i>
+
+{% elif story.category == "Educational" %}
+
+<i class="fa-solid fa-book-open-reader"></i>
+
+{% else %}
+
+<i class="fa-solid fa-book"></i>
+
+{% endif %}
+
+</div>
+
+<h3>
+{{ story.title }}
+</h3>
+
+<p>
+<strong>Category:</strong>
+{{ story.category }}
+</p>
+
+<p>
+<strong>Difficulty:</strong>
+{{ story.difficulty }}
+</p>
+
+<p>
+<strong>Date:</strong>
+{{ story.created_at|date:"F d, Y" }}
+</p>
+
+<!-- STATUS -->
+
+{% if story.is_active %}
+
+<div class="status active">
+
+<i class="fa-solid fa-circle-check"></i>
+
+Visible to Students
+
+</div>
+
+{% else %}
+
+<div class="status inactive">
+
+<i class="fa-solid fa-circle-xmark"></i>
+
+Hidden to Students
+
+</div>
+
+{% endif %}
+
+<!-- ACTION BUTTONS -->
+
+<div style="
+display:flex;
+justify-content:flex-end;
+gap:10px;
+margin-top:20px;
+">
+
+<!-- ENABLE / DISABLE -->
+
+<a href="{% url 'toggle_reading_story' story.id %}"
+
+style="
+width:40px;
+height:40px;
+
+display:flex;
+align-items:center;
+justify-content:center;
+
+border-radius:10px;
+
+background:#f5f5f5;
+
+color:#222;
+
+text-decoration:none;
+
+transition:0.3s;
+">
+
+{% if story.is_active %}
+
+<i class="fa-solid fa-eye"></i>
+
+{% else %}
+
+<i class="fa-solid fa-eye-slash"></i>
+
+{% endif %}
+
+</a>
+
+<!-- EDIT -->
+
+<a href="{% url 'edit_reading_story' story.id %}"
+
+style="
+width:40px;
+height:40px;
+
+display:flex;
+align-items:center;
+justify-content:center;
+
+border-radius:10px;
+
+background:#f5f5f5;
+
+color:#222;
+
+text-decoration:none;
+
+transition:0.3s;
+">
+
+<i class="fa-solid fa-pen"></i>
+
+</a>
+
+<!-- DELETE -->
+
+<a href="{% url 'delete_reading_story' story.id %}"
+
+onclick="return confirm('Delete this reading story?')"
+
+style="
+width:40px;
+height:40px;
+
+display:flex;
+align-items:center;
+justify-content:center;
+
+border-radius:10px;
+
+background:#fee2e2;
+
+color:#dc2626;
+
+text-decoration:none;
+
+transition:0.3s;
+">
+
+<i class="fa-solid fa-trash"></i>
+
+</a>
+
+</div>
+
+</div>
+
+{% empty %}
+
+<p>
+No reading stories available.
+</p>
+
+{% endfor %}
+
+</div>
+
+</div>
+
+</body>
+</html>

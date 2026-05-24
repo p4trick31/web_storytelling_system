@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Progress</title>
+
+<link rel="stylesheet"
+href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"/>
+
+<style>
+body{
+font-family:Arial,sans-serif;
+background:#f5f7fb;
+padding:30px;
+margin:0;
+}
+
+.container{
+max-width:1100px;
+margin:auto;
+}
+
+.topbar{
+display:flex;
+justify-content:space-between;
+align-items:center;
+margin-bottom:25px;
+}
+
+.back-btn{
+padding:12px 18px;
+background:#222;
+color:white;
+border-radius:12px;
+text-decoration:none;
+font-size:14px;
+}
+
+.card{
+background:white;
+padding:22px;
+border-radius:18px;
+border:1px solid #e5e7eb;
+margin-bottom:20px;
+box-shadow:0 2px 10px rgba(0,0,0,0.05);
+}
+
+.row{
+display:flex;
+gap:20px;
+flex-wrap:wrap;
+}
+
+.box{
+flex:1;
+min-width:220px;
+background:#f8fafc;
+padding:20px;
+border-radius:16px;
+text-align:center;
+border:1px solid #e5e7eb;
+}
+
+.box i{
+font-size:28px;
+margin-bottom:10px;
+color:#2563eb;
+}
+
+.box p{
+margin:0;
+color:#666;
+font-size:14px;
+}
+
+.box h3{
+margin-top:10px;
+font-size:28px;
+color:#111827;
+}
+
+.level{
+font-size:24px;
+font-weight:bold;
+color:#111827;
+margin-top:10px;
+}
+
+.progress-wrapper{
+margin-top:25px;
+}
+
+.progress-bar{
+width:100%;
+height:22px;
+background:#e5e7eb;
+border-radius:999px;
+overflow:hidden;
+}
+
+.progress{
+height:100%;
+background:linear-gradient(90deg,#2563eb,#3b82f6);
+transition:1s ease;
+}
+
+.progress-text{
+margin-top:10px;
+font-size:14px;
+color:#666;
+text-align:right;
+}
+
+.section-title{
+display:flex;
+align-items:center;
+gap:10px;
+margin-bottom:18px;
+font-size:22px;
+font-weight:bold;
+color:#111827;
+}
+
+.story-item{
+padding:14px;
+border:1px solid #eee;
+border-radius:14px;
+margin-bottom:12px;
+display:flex;
+justify-content:space-between;
+align-items:center;
+background:#fafafa;
+}
+
+.story-left{
+display:flex;
+align-items:center;
+gap:12px;
+}
+
+.story-xp{
+font-weight:bold;
+color:#2563eb;
+}
+
+.quiz-box{
+padding:14px;
+border:1px solid #eee;
+border-radius:14px;
+margin-bottom:12px;
+background:#fafafa;
+}
+
+.badges{
+display:flex;
+flex-wrap:wrap;
+gap:10px;
+}
+
+.badge{
+padding:10px 16px;
+border-radius:999px;
+background:#eff6ff;
+color:#2563eb;
+font-size:14px;
+font-weight:600;
+border:1px solid #bfdbfe;
+}
+
+.rank-card{
+display:flex;
+justify-content:space-between;
+padding:20px;
+border-radius:18px;
+background:linear-gradient(135deg,#111827,#1f2937);
+color:white;
+margin-bottom:20px;
+}
+
+.rank-title{
+font-size:26px;
+font-weight:bold;
+}
+
+.rank-icon{
+font-size:55px;
+}
+
+.empty{
+padding:20px;
+text-align:center;
+color:#666;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<!-- TOP -->
+<div class="topbar">
+
+<h2>
+<i class="fa-solid fa-chart-line"></i>
+My Progress
+</h2>
+
+<a href="{% url 'student_dashboard' %}" class="back-btn">
+<i class="fa-solid fa-arrow-left"></i>
+Back Dashboard
+</a>
+
+</div>
+
+<!-- RANK -->
+<div class="rank-card">
+
+<div>
+<p>Current Rank</p>
+<div class="rank-title">{{ level }}</div>
+<p>{{ total_xp }} XP Earned</p>
+</div>
+
+<div class="rank-icon">
+{% if level == "Beginner" %}
+<i class="fa-solid fa-seedling"></i>
+{% elif level == "Amateur" %}
+<i class="fa-solid fa-star"></i>
+{% elif level == "Skilled" %}
+<i class="fa-solid fa-fire"></i>
+{% elif level == "Advanced" %}
+<i class="fa-solid fa-crown"></i>
+{% else %}
+<i class="fa-solid fa-trophy"></i>
+{% endif %}
+</div>
+
+</div>
+
+<!-- SUMMARY -->
+<div class="card">
+
+<div class="row">
+
+<div class="box">
+<i class="fa-solid fa-bolt"></i>
+<p>Total XP</p>
+<h3>{{ total_xp }}</h3>
+</div>
+
+<div class="box">
+<i class="fa-solid fa-layer-group"></i>
+<p>Level</p>
+<div class="level">{{ level }}</div>
+</div>
+
+<div class="box">
+<i class="fa-solid fa-arrow-trend-up"></i>
+<p>Next Level XP</p>
+<h3>{{ next_level }}</h3>
+</div>
+
+</div>
+
+<div class="progress-wrapper">
+<div class="progress-bar">
+<div class="progress" id="progressBar"></div>
+</div>
+
+<div class="progress-text">
+{{ progress_percent|floatformat:0 }}% Complete
+</div>
+
+</div>
+
+</div>
+
+<!-- COMPLETED STORIES -->
+<div class="card">
+
+<div class="section-title">
+<i class="fa-solid fa-book-check"></i>
+Completed Stories
+</div>
+
+{% for item in completed_stories %}
+
+<div class="story-item">
+
+<div class="story-left">
+
+<i class="fa-solid fa-circle-check" style="color:green;"></i>
+
+<div>
+
+<strong>{{ item.title }}</strong>
+
+<br>
+
+<small style="color:#666;">
+{% if item.type == "quiz" %}
+Quiz Story Completed
+{% else %}
+Reading Story Completed
+{% endif %}
+</small>
+
+<br>
+
+<small style="color:#999;">
+📅 {{ item.date|date:"M d, Y H:i" }}
+</small>
+
+<br>
+
+<small style="color:#2563eb;">
+📊 Difficulty: {{ item.difficulty }}
+</small>
+
+</div>
+
+</div>
+
+<div class="story-xp">
++{{ item.xp }} XP
+</div>
+
+</div>
+
+{% empty %}
+
+<div class="empty">No completed stories yet.</div>
+
+{% endfor %}
+
+</div>
+<!-- QUIZ SCORES -->
+<div class="card">
+
+    <div class="section-title">
+        <i class="fa-solid fa-square-poll-vertical"></i>
+        Quiz Scores
+    </div>
+
+    {% for result in completed_quiz %}
+
+    <div class="quiz-box">
+
+        <!-- TITLE -->
+        <strong>
+            {{ result.title }}
+        </strong>
+
+        <!-- SCORE -->
+        <div style="margin-top:8px;">
+            Score: {{ result.score }}/{{ result.total }}
+        </div>
+
+        <!-- DATE -->
+        <!-- DATE -->
+        <div style="font-size:13px;color:#666;margin-top:5px;">
+            Date: {{ result.date|date:"M d, Y - h:i A" }}
+        </div>
+
+        <!-- DIFFICULTY -->
+        <div style="font-size:13px;color:#666;margin-top:5px;">
+            Difficulty: {{ result.difficulty }}
+        </div>
+
+        <!-- TYPE -->
+        <div style="font-size:13px;margin-top:6px;color:#666;">
+            {% if result.type == "quiz" %}
+                Quiz Story Result
+            {% else %}
+                Reading Story Result
+            {% endif %}
+        </div>
+
+        <!-- PASSED / FAILED -->
+        <div style="margin-top:8px;font-weight:bold;">
+
+            {% if result.score|floatformat:0 >= result.total|floatformat:0 %}
+                <span style="color:green;">
+                    PASSED
+                </span>
+            {% elif result.score >= result.total|add:"-1" %}
+                <span style="color:green;">
+                    PASSED
+                </span>
+            {% else %}
+                <span style="color:red;">
+                    FAILED
+                </span>
+            {% endif %}
+
+        </div>
+
+    </div>
+
+    {% empty %}
+    <div class="empty">No quiz results yet.</div>
+    {% endfor %}
+
+</div>
+
+<!-- BADGES -->
+<div class="card">
+
+<div class="section-title">
+<i class="fa-solid fa-trophy"></i>
+Achievement Badges
+</div>
+
+<div class="badges">
+
+{% if completed_count >= 1 %}
+<span class="badge">🏅 First Story</span>
+{% endif %}
+
+{% if completed_count >= 3 %}
+<span class="badge">📚 Explorer</span>
+{% endif %}
+
+{% if completed_count >= 5 %}
+<span class="badge">🔥 Master</span>
+{% endif %}
+
+{% if quiz_count >= 3 %}
+<span class="badge">🧠 Quiz Pro</span>
+{% endif %}
+
+{% if total_xp >= 300 %}
+<span class="badge">👑 Pro Reader</span>
+{% endif %}
+
+</div>
+
+</div>
+
+</div>
+
+<script>
+document.getElementById("progressBar").style.width =
+"{{ progress_percent|default:0 }}%";
+</script>
+
+</body>
+</html>

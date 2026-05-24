@@ -1,0 +1,298 @@
+<!-- answer_questions.html -->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport"
+content="width=device-width, initial-scale=1.0">
+
+<title>Answer Questions</title>
+
+<link rel="stylesheet"
+href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+</head>
+
+<body
+
+style="
+font-family:Arial,sans-serif;
+padding:30px;
+background:#f8f9fa;
+">
+
+<h2>
+{{ story.title }}
+</h2>
+<div style="
+padding:15px;
+background:white;
+border:1px solid #ddd;
+border-radius:12px;
+margin-bottom:20px;
+">
+
+<h3>
+<i class="fa-solid fa-clock"></i>
+Time Remaining:
+<span id="timer"></span>
+</h3>
+
+</div>
+<p>
+Category:
+{{ story.category }}
+</p>
+
+<p>
+Difficulty:
+{{ story.difficulty }}
+</p>
+
+<hr>
+
+<form method="POST">
+
+{% csrf_token %}
+
+{% for question in questions %}
+
+<div style="
+background:white;
+padding:20px;
+border-radius:15px;
+margin-bottom:20px;
+border:1px solid #ddd;
+">
+
+<h3>
+Question {{ forloop.counter }}
+</h3>
+
+<p>
+{{ question.question }}
+</p>
+
+<br>
+
+<label style="display:block;margin-bottom:10px;">
+
+<input type="radio"
+name="question_{{ question.id }}"
+value="A">
+
+A.
+{{ question.option_a }}
+
+</label>
+
+<label style="display:block;margin-bottom:10px;">
+
+<input type="radio"
+name="question_{{ question.id }}"
+value="B">
+
+B.
+{{ question.option_b }}
+
+</label>
+
+<label style="display:block;margin-bottom:10px;">
+
+<input type="radio"
+name="question_{{ question.id }}"
+value="C">
+
+C.
+{{ question.option_c }}
+
+</label>
+
+<label style="display:block;margin-bottom:10px;">
+
+<input type="radio"
+name="question_{{ question.id }}"
+value="D">
+
+D.
+{{ question.option_d }}
+
+</label>
+
+</div>
+
+{% empty %}
+
+<p>No questions available.</p>
+
+{% endfor %}
+
+<button type="submit"
+
+style="
+padding:14px 20px;
+border:none;
+border-radius:12px;
+background:#222;
+color:white;
+cursor:pointer;
+">
+
+Submit Answers
+
+</button>
+
+</form>
+
+<!-- ADD THIS BELOW </form> -->
+
+{% if submitted %}
+
+<div id="resultModal"
+
+style="
+display:flex;
+position:fixed;
+inset:0;
+background:rgba(0,0,0,0.5);
+justify-content:center;
+align-items:center;
+z-index:9999;
+padding:20px;
+">
+
+<div style="
+background:white;
+width:100%;
+max-width:700px;
+max-height:90vh;
+overflow-y:auto;
+padding:25px;
+border-radius:20px;
+position:relative;
+">
+
+<a href="{% url 'student_dashboard' %}"
+
+style="
+position:absolute;
+top:15px;
+right:15px;
+width:35px;
+height:35px;
+border-radius:50%;
+background:#f5f5f5;
+display:flex;
+align-items:center;
+justify-content:center;
+text-decoration:none;
+color:#222;
+">
+
+×
+
+</a>
+
+<h2>
+Thank You For Answering!
+</h2>
+
+<br>
+
+<h3>
+Score:
+{{ score }}/{{ total }}
+</h3>
+
+<br>
+
+{% for result in results %}
+
+<div style="
+border:1px solid #ddd;
+padding:15px;
+border-radius:12px;
+margin-bottom:15px;
+">
+
+<p>
+<strong>
+Question {{ forloop.counter }}:
+</strong>
+
+{{ result.question }}
+</p>
+
+<br>
+
+<p>
+Your Answer:
+{{ result.selected }}
+</p>
+
+<p>
+Correct Answer:
+{{ result.correct }}
+</p>
+
+<br>
+
+{% if result.is_correct %}
+
+<div style="color:green;font-weight:600;">
+
+<i class="fa-solid fa-circle-check"></i>
+
+Correct
+
+</div>
+
+{% else %}
+
+<div style="color:red;font-weight:600;">
+
+<i class="fa-solid fa-circle-xmark"></i>
+
+Wrong
+
+</div>
+
+{% endif %}
+
+</div>
+
+{% endfor %}
+
+</div>
+
+</div>
+
+{% endif %}
+<script>
+let time = parseInt("{{ story.time_limit|default:10 }}") * 60;
+
+const timer = document.getElementById("timer");
+const form = document.querySelector("form");
+
+const countdown = setInterval(() => {
+    let minutes = Math.floor(time / 60);
+    let seconds = time % 60;
+
+    seconds = seconds < 10 ? "0" + seconds : seconds;
+
+    timer.innerHTML = `${minutes}:${seconds}`;
+
+    time--;
+
+    if (time < 0) {
+        clearInterval(countdown);
+        form.submit();
+    }
+}, 1000);
+</script>
+</body>
+
+</html>

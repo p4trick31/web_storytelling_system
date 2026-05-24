@@ -1,0 +1,971 @@
+<!-- templates/admin/stories.html -->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Stories - Admin</title>
+
+  <!-- GOOGLE FONT -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- FONT AWESOME -->
+  <link rel="stylesheet"
+  href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"/>
+
+  <style>
+
+    *{
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+      font-family:'Poppins',sans-serif;
+    }
+
+    body{
+      background:#caf0f8;
+      display:flex;
+      min-height:100vh;
+    }
+
+    /* SIDEBAR */
+
+    .sidebar{
+      width:260px;
+      background:#03045e;
+      color:white;
+      padding:30px 20px;
+    }
+
+    .sidebar h2{
+      margin-bottom:40px;
+      font-size:24px;
+    }
+
+    .sidebar ul{
+      list-style:none;
+    }
+
+    .sidebar ul li{
+      margin:20px 0;
+    }
+
+    .sidebar ul li a{
+      color:white;
+      text-decoration:none;
+      font-size:18px;
+      display:block;
+      transition:0.3s;
+    }
+
+    .sidebar ul li a:hover{
+      color:#90e0ef;
+      padding-left:10px;
+    }
+
+    .sidebar i{
+      margin-right:10px;
+    }
+
+    /* MAIN */
+
+    .main{
+      flex:1;
+      padding:40px;
+    }
+
+    .topbar{
+      background:white;
+      padding:20px;
+      border-radius:15px;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      margin-bottom:30px;
+      box-shadow:0 3px 10px rgba(0,0,0,0.1);
+    }
+
+    .topbar h1{
+      color:#03045e;
+    }
+
+    .btn{
+      background:#0077b6;
+      color:white;
+      border:none;
+      padding:12px 20px;
+      border-radius:8px;
+      cursor:pointer;
+      font-size:16px;
+    }
+
+/* GRID */
+
+.card-grid{
+    display:grid;
+
+    grid-template-columns:repeat(auto-fill, 280px);
+
+    gap:20px;
+}
+
+/* CARD */
+
+.story-card{
+    width:280px;
+
+    background:#fff;
+
+    padding:22px;
+  
+
+    border-radius:16px;
+
+    border:1px solid #ececec;
+
+    box-shadow:0 2px 8px #03045e;
+
+    transition:0.2s;
+}
+
+.story-card:hover{
+    transform:translateY(-4px);
+}
+
+/* ICON */
+
+.story-icon{
+    font-size:34px;
+
+    color:#444;
+
+    margin-bottom:15px;
+}
+
+/* TITLE */
+
+.story-card h3{
+    font-size:20px;
+
+    color:#222;
+
+    margin-bottom:12px;
+}
+
+/* DETAILS */
+
+.story-card p{
+    font-size:14px;
+
+    line-height:1.7;
+
+    color:#666;
+
+    margin-bottom:20px;
+}
+
+/* BUTTON GROUP */
+
+.btn-group{
+    display:flex;
+
+    justify-content:flex-end;
+
+    gap:8px;
+}
+
+/* BUTTON */
+
+.btn{
+    width:34px;
+    height:34px;
+
+    border:none;
+
+    border-radius:10px;
+
+    background:#f5f5f5;
+
+    color:#444;
+
+    display:flex;
+    align-items:center;
+    justify-content:center;
+
+    cursor:pointer;
+
+    font-size:13px;
+
+    transition:0.2s;
+}
+
+.btn:hover{
+    background:#e8e8e8;
+}
+/* MODAL BACKGROUND */
+.modal {
+    display: none;
+    justify-content: center;
+    align-items: center;
+
+    position: fixed;
+    inset: 0;
+
+    background: rgba(0,0,0,0.5);
+    z-index: 999;
+}
+
+/* MODAL BOX */
+.modal-content {
+    background: #fff;
+    width: 90%;
+    max-width: 700px;
+
+    max-height: 90vh;   /* IMPORTANT */
+    overflow-y: auto;   /* IMPORTANT */
+
+    padding: 20px;
+    border-radius: 15px;
+
+    scrollbar-width: thin;
+}
+.modal-content::-webkit-scrollbar {
+    width: 6px;
+}
+
+.modal-content::-webkit-scrollbar-thumb {
+    background: #888;
+    border-radius: 10px;
+}
+
+@keyframes popup{
+  from{
+    transform:scale(0.8);
+    opacity:0;
+  }
+  to{
+    transform:scale(1);
+    opacity:1;
+  }
+}
+
+.modal-header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:25px;
+}
+
+.modal-header h2{
+  color:#03045e;
+}
+
+.close-btn{
+  font-size:28px;
+  cursor:pointer;
+  color:#ef233c;
+}
+
+.form-group{
+  margin-bottom:20px;
+}
+
+.form-group label{
+  display:block;
+  margin-bottom:8px;
+  font-weight:600;
+  color:#03045e;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea{
+  width:100%;
+  padding:12px;
+  border:1px solid #ccc;
+  border-radius:8px;
+  font-size:15px;
+  font-family:'Poppins',sans-serif;
+}
+
+.form-group textarea{
+  height:140px;
+  resize:none;
+}
+
+.submit-btn{
+  width:100%;
+  background:#0077b6;
+  color:white;
+  border:none;
+  padding:14px;
+  border-radius:8px;
+  font-size:16px;
+  cursor:pointer;
+  transition:0.3s;
+}
+
+.submit-btn:hover{
+  background:#023e8a;
+}
+#videoPreview{
+  margin-top:10px;
+  max-height:300px;
+  object-fit:cover;
+  background:#000;
+}
+#videoPreviewContainer{
+    position: relative;
+}
+
+/* REMOVE BUTTON */
+
+#videoPreviewContainer{
+    position: relative;
+}
+
+/* REMOVE BUTTON */
+
+.remove-video-btn{
+    position: absolute;
+
+    top: 0;
+    right: 0;
+
+    padding: 6px 12px;
+
+    border: none;
+    border-radius: 50%;
+
+    background: #dc3545;
+    color: white;
+
+    font-size: 13px;
+    cursor: pointer;
+    font-weight: 800;
+
+    transition: 0.3s;
+}
+
+.remove-video-btn:hover{
+    background: #b02a37;
+}
+
+/* VIDEO MODAL */
+
+.video-modal{
+    display:none;
+
+    position:fixed;
+    inset:0;
+
+    background:rgba(0,0,0,0.8);
+
+    justify-content:center;
+    align-items:center;
+
+    z-index:9999;
+}
+
+.video-modal-content{
+    position:relative;
+
+    width:80%;
+    max-width:900px;
+
+    background:white;
+
+    padding:20px;
+    border-radius:15px;
+}
+
+/* VIDEO SIZE 16:9 */
+
+#modalVideo{
+    width:100%;
+    aspect-ratio:16 / 9;
+
+    object-fit:cover;
+
+    border-radius:10px;
+}
+
+/* CLOSE BUTTON */
+
+.close-video-btn{
+    position:absolute;
+
+    top:10px;
+    right:10px;
+
+    border:none;
+
+    background:red;
+    color:white;
+
+    width:35px;
+    height:35px;
+
+    border-radius:50%;
+
+    font-size:22px;
+    cursor:pointer;
+}
+
+/* VIEW BUTTON */
+
+.view-btn{
+    background:#0d6efd;
+    color:white;
+}
+
+.view-btn:hover{
+    background:#0b5ed7;
+}
+  </style>
+
+</head>
+
+<body>
+
+  <!-- SIDEBAR -->
+
+  <div class="sidebar">
+
+    <h2>
+      <i class="fa-solid fa-book-open"></i>
+      Admin Panel
+    </h2>
+
+    <ul>
+
+      <li>
+        <a href="{% url 'admin_dashboard' %}">
+          <i class="fa-solid fa-chart-line"></i>
+          Dashboard
+        </a>
+      </li>
+
+      <li>
+        <a href="{% url 'admin_students' %}">
+          <i class="fa-solid fa-users"></i>
+          Students
+        </a>
+      </li>
+
+      <li>
+        <a href="{% url 'admin_stories' %}">
+          <i class="fa-solid fa-book"></i>
+          Video Stories
+        </a>
+      </li>
+      <li><a href="{% url 'admin_reading_stories' %}"><i class="fa-solid fa-book"></i> Reading Stories</a></li>
+
+      <li>
+        <a href="{% url 'admin_reports' %}">
+          <i class="fa-solid fa-chart-column"></i>
+          Reports
+        </a>
+      </li>
+
+      <li>
+        <a href="{% url 'logout' %}">
+          <i class="fa-solid fa-right-from-bracket"></i>
+          Logout
+        </a>
+      </li>
+
+    </ul>
+
+  </div>
+
+  <!-- MAIN -->
+
+  <div class="main">
+
+    <div class="topbar">
+
+      <h1>
+        <i class="fa-solid fa-book"></i>
+        Story Management
+      </h1>
+
+<button id="openModalBtn"
+        style="
+        display:flex;
+        align-items:center;
+        gap:8px;
+
+        padding:10px 16px;
+
+        border: 1px solid #03045e;
+        border-radius:10px;
+
+        background:#f5f5f5;
+        color:#03045e;
+
+        font-size:14px;
+        font-weight:500;
+
+        cursor:pointer;
+
+        box-shadow:0 2px 6px rgba(0,0,0,0.05);
+
+        transition:0.2s;
+        ">
+
+  <i class="fa-solid fa-plus"></i>
+
+  Add New Story
+
+</button>
+    </div>
+    
+<div class="modal" id="storyModal">
+
+  <div class="modal-content">
+
+    <div class="modal-header">
+
+      <h2>
+        <i class="fa-solid fa-book-medical"></i>
+        Add New Story
+      </h2>
+
+      <span class="close-btn" id="closeModalBtn">&times;</span>
+
+    </div>
+
+   <!-- UPDATE FORM -->
+
+<form method="POST"
+      action="{% url 'add_story' %}"
+      enctype="multipart/form-data">
+
+  {% csrf_token %}
+
+  <!-- TITLE -->
+
+  <div class="form-group">
+
+    <label>Story Title</label>
+
+    <input type="text"
+    name="title"
+    required>
+
+  </div>
+
+  <!-- CATEGORY -->
+
+  <div class="form-group">
+
+    <label>Category</label>
+
+    <select name="category" required>
+
+      <option value="">Select Category</option>
+
+      <option value="Adventure">Adventure</option>
+
+      <option value="Fantasy">Fantasy</option>
+
+      <option value="Educational">Educational</option>
+
+    </select>
+
+  </div>
+
+  <!-- DIFFICULTY -->
+
+  <div class="form-group">
+
+    <label>Difficulty</label>
+
+    <select name="difficulty" required>
+
+      <option value="">Select Difficulty</option>
+
+      <option value="Beginner">Beginner</option>
+
+      <option value="Intermediate">Intermediate</option>
+
+      <option value="Advanced">Advanced</option>
+
+    </select>
+
+  </div>
+
+  <!-- CONTENT -->
+
+  <div class="form-group">
+
+    <label>Story Content</label>
+
+    <textarea
+    name="content_description"
+    required></textarea>
+
+  </div>
+
+  <!-- VIDEO -->
+
+  <!-- VIDEO -->
+
+<div class="form-group">
+
+  <label>Upload Story Video</label>
+
+  <input type="file"
+  name="video"
+  id="videoInput"
+  accept="video/*">
+
+</div>
+
+<!-- VIDEO PREVIEW -->
+
+<div class="form-group" id="videoPreviewContainer" style="display:none;">
+
+  <label>Video Preview</label>
+
+ 
+   <button type="button"
+          id="removeVideoBtn"
+          class="remove-video-btn">
+    X
+  </button>
+  <video id="videoPreview"
+         width="100%"
+         controls
+         style="border-radius:10px;">
+
+    <source src="" id="videoSource">
+
+  </video>
+
+  
+
+</div>
+
+  <!-- BUTTON -->
+
+  <button type="submit" class="submit-btn">
+
+    <i class="fa-solid fa-floppy-disk"></i>
+    Save Story
+
+  </button>
+
+</form>
+
+  </div>
+
+</div>
+
+    <!-- STORY CARDS --><!-- STORY CARDS -->
+<!-- STORY CARDS -->
+
+<div class="card-grid">
+
+  {% for story in stories %}
+
+  <div class="story-card">
+
+    <!-- STORY ICON -->
+
+    <div class="story-icon">
+
+      {% if story.category == "Adventure" %}
+
+        <i class="fa-solid fa-compass"></i>
+
+      {% elif story.category == "Fantasy" %}
+
+        <i class="fa-solid fa-dragon"></i>
+
+      {% elif story.category == "Educational" %}
+
+        <i class="fa-solid fa-book-open-reader"></i>
+
+      {% else %}
+
+        <i class="fa-solid fa-book"></i>
+
+      {% endif %}
+
+    </div>
+
+    <!-- STORY TITLE -->
+
+    <h3>{{ story.title }}</h3>
+
+    <!-- STORY DETAILS -->
+
+    <p>
+
+      <strong>Category:</strong>
+      {{ story.category }}
+
+      <br>
+
+      <strong>Difficulty:</strong>
+      {{ story.difficulty }}
+
+      <br>
+
+      <strong>Date:</strong>
+
+      {{ story.created_at|date:"F d, Y" }}
+
+    </p>
+
+    <!-- FOOTER -->
+
+    <div style="
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-top:20px;
+    ">
+
+        <!-- STATUS -->
+
+        {% if story.is_active %}
+
+        <div style="
+        display:flex;
+        align-items:center;
+        gap:7px;
+
+        color:#16a34a;
+
+        font-size:13px;
+        font-weight:600;
+        ">
+
+            <!-- GREEN DOT -->
+
+            <span style="
+            width:10px;
+            height:10px;
+
+            background:#16a34a;
+
+            border-radius:50%;
+
+            display:inline-block;
+            "></span>
+
+            Enabled
+
+        </div>
+
+        {% else %}
+
+        <div style="
+        display:flex;
+        align-items:center;
+        gap:7px;
+
+        color:#dc2626;
+
+        font-size:13px;
+        font-weight:600;
+        ">
+
+            <!-- RED DOT -->
+
+            <span style="
+            width:10px;
+            height:10px;
+
+            background:#dc2626;
+
+            border-radius:50%;
+
+            display:inline-block;
+            "></span>
+
+            Disabled
+
+        </div>
+
+        {% endif %}
+
+        <!-- BUTTON GROUP -->
+
+        <div class="btn-group">
+
+          <!-- VIEW VIDEO -->
+
+          {% if story.video %}
+
+          <button class="btn view-btn"
+                  onclick="openVideoModal('{{ story.video.url }}')">
+
+            <i class="fa-solid fa-video"></i>
+
+          </button>
+
+          {% endif %}
+
+          <!-- EDIT -->
+
+          <a href="{% url 'edit_story' story.id %}"
+             class="btn edit-btn"
+
+             style="
+             text-decoration:none;
+             display:flex;
+             align-items:center;
+             justify-content:center;
+             ">
+
+              <i class="fa-solid fa-pen"></i>
+
+          </a>
+
+          <!-- DELETE -->
+
+          <button class="btn delete-btn">
+
+            <i class="fa-solid fa-trash"></i>
+
+          </button>
+
+        </div>
+
+    </div>
+
+  </div>
+
+  {% empty %}
+
+  <p>No stories available.</p>
+
+  {% endfor %}
+
+</div>
+
+<!-- VIDEO MODAL -->
+
+<div class="video-modal"
+     id="videoModal">
+
+  <div class="video-modal-content">
+
+    <!-- CLOSE BUTTON -->
+
+    <button class="close-video-btn"
+            onclick="closeVideoModal()">
+
+      ×
+
+    </button>
+
+    <video id="modalVideo"
+           width="100%"
+           controls>
+
+      <source id="modalVideoSource"
+              src="">
+
+    </video>
+
+  </div>
+
+</div>
+
+<script>
+
+  const modal = document.getElementById("storyModal");
+
+  const openBtn = document.getElementById("openModalBtn");
+
+  const closeBtn = document.getElementById("closeModalBtn");
+
+  openBtn.addEventListener("click", () => {
+    modal.style.display = "flex";
+  });
+
+  closeBtn.addEventListener("click", () => {
+    modal.style.display = "none";
+  });
+
+  window.addEventListener("click", (e) => {
+
+    if(e.target === modal){
+      modal.style.display = "none";
+    }
+
+  });
+
+</script>
+<script>
+
+  const videoInput = document.getElementById("videoInput");
+
+  const videoPreviewContainer = document.getElementById("videoPreviewContainer");
+
+  const videoPreview = document.getElementById("videoPreview");
+
+  const videoSource = document.getElementById("videoSource");
+
+  videoInput.addEventListener("change", function(){
+
+    const file = this.files[0];
+
+    if(file){
+
+      const videoURL = URL.createObjectURL(file);
+
+      videoSource.src = videoURL;
+
+      videoPreview.load();
+
+      videoPreviewContainer.style.display = "block";
+
+    }
+
+  });
+  removeVideoBtn.addEventListener("click", function(){
+
+    videoInput.value = "";
+
+    videoSource.src = "";
+
+    videoPreview.load();
+
+    videoPreviewContainer.style.display = "none";
+
+});
+
+
+
+function openVideoModal(videoUrl){
+
+    document.getElementById("videoModal").style.display = "flex";
+
+    document.getElementById("modalVideoSource").src = videoUrl;
+
+    document.getElementById("modalVideo").load();
+}
+
+function closeVideoModal(){
+
+    document.getElementById("videoModal").style.display = "none";
+
+    document.getElementById("modalVideo").pause();
+
+    document.getElementById("modalVideoSource").src = "";
+}
+
+
+</script>
+</body>
+</html>
+<!-- ADD THIS SCRIPT BEFORE </body> -->

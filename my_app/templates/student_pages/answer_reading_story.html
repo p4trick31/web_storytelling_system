@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport"
+content="width=device-width, initial-scale=1.0">
+
+<title>
+Answer Questions
+</title>
+
+<link rel="stylesheet"
+href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"/>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial,sans-serif;
+}
+
+body{
+background:#f5f7fb;
+padding:30px;
+}
+
+.container{
+max-width:900px;
+margin:auto;
+}
+
+.topbar{
+display:flex;
+justify-content:space-between;
+align-items:center;
+margin-bottom:25px;
+}
+
+.back-btn{
+text-decoration:none;
+background:white;
+padding:12px 16px;
+border-radius:12px;
+color:#222;
+border:1px solid #ddd;
+}
+
+.title{
+font-size:28px;
+font-weight:bold;
+margin-bottom:25px;
+color:#222;
+}
+
+.question-card{
+background:white;
+padding:25px;
+border-radius:18px;
+border:1px solid #ddd;
+margin-bottom:20px;
+}
+
+.question-title{
+font-size:18px;
+font-weight:bold;
+margin-bottom:20px;
+}
+
+.option{
+display:block;
+padding:14px;
+border:1px solid #ddd;
+border-radius:12px;
+margin-bottom:12px;
+cursor:pointer;
+transition:0.3s;
+}
+
+.option:hover{
+background:#f1f5ff;
+border-color:#2563eb;
+}
+
+.submit-btn{
+width:100%;
+padding:16px;
+border:none;
+border-radius:14px;
+background:#2563eb;
+color:white;
+font-size:16px;
+font-weight:bold;
+cursor:pointer;
+transition:0.3s;
+}
+
+.submit-btn:hover{
+opacity:0.9;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="topbar">
+
+<a href="{% url 'read_story' story.id %}"
+class="back-btn">
+
+<i class="fa-solid fa-arrow-left"></i>
+
+Back To Story
+
+</a>
+
+</div>
+
+<h1 class="title">
+
+{{ story.title }} Questions
+
+</h1>
+
+<div id="timerBox"
+
+style="
+background:white;
+padding:18px;
+border-radius:16px;
+border:1px solid #ddd;
+margin-bottom:20px;
+font-size:20px;
+font-weight:bold;
+text-align:center;
+">
+
+<i class="fa-solid fa-clock"></i>
+
+Time Remaining:
+
+<span id="timer">
+
+{{ story.question_time_limit }}:00
+
+</span>
+
+</div>
+<form id="quizForm"
+method="POST">
+
+{% csrf_token %}
+
+{% for q in questions %}
+
+<div class="question-card"
+
+data-correct="{{ q.correct_answer }}"
+
+data-question="{{ q.question }}">
+
+<div class="question-title">
+
+{{ forloop.counter }}.
+{{ q.question }}
+
+</div>
+
+<label class="option">
+
+<input type="radio"
+name="question_{{ q.id }}"
+value="A"
+required>
+
+A.
+{{ q.option_a }}
+
+</label>
+
+<label class="option">
+
+<input type="radio"
+name="question_{{ q.id }}"
+value="B">
+
+B.
+{{ q.option_b }}
+
+</label>
+
+<label class="option">
+
+<input type="radio"
+name="question_{{ q.id }}"
+value="C">
+
+C.
+{{ q.option_c }}
+
+</label>
+
+<label class="option">
+
+<input type="radio"
+name="question_{{ q.id }}"
+value="D">
+
+D.
+{{ q.option_d }}
+
+</label>
+
+</div>
+
+{% endfor %}
+
+<input type="hidden"
+name="score"
+id="finalScore">
+
+<button type="submit"
+class="submit-btn"
+id="submitBtn">
+
+<i class="fa-solid fa-paper-plane"></i>
+
+Submit Answers
+
+</button>
+
+</form>
+
+</div>
+<!-- RESULT MODAL -->
+<!-- RESULT MODAL -->
+
+<div id="resultModal"
+
+style="
+display:none;
+position:fixed;
+inset:0;
+background:rgba(15,23,42,0.75);
+backdrop-filter:blur(5px);
+justify-content:center;
+align-items:center;
+z-index:9999;
+padding:20px;
+">
+
+<div
+
+style="
+background:white;
+width:100%;
+max-width:750px;
+max-height:90vh;
+overflow-y:auto;
+padding:35px;
+border-radius:28px;
+position:relative;
+box-shadow:0 10px 40px rgba(0,0,0,0.25);
+animation:popup 0.3s ease;
+">
+
+<!-- CLOSE BUTTON -->
+
+<button
+onclick="closeModal()"
+
+style="
+position:absolute;
+top:18px;
+right:18px;
+width:45px;
+height:45px;
+border:none;
+border-radius:50%;
+background:#ef4444;
+color:white;
+cursor:pointer;
+font-size:18px;
+transition:0.3s;
+">
+
+<i class="fa-solid fa-xmark"></i>
+
+</button>
+
+<!-- HEADER -->
+
+<div style="
+text-align:center;
+margin-bottom:30px;
+">
+
+<div style="
+width:90px;
+height:90px;
+margin:auto;
+margin-bottom:18px;
+border-radius:50%;
+background:#eff6ff;
+display:flex;
+align-items:center;
+justify-content:center;
+font-size:42px;
+color:#2563eb;
+">
+
+<i class="fa-solid fa-trophy"></i>
+
+</div>
+
+<h1 style="
+font-size:32px;
+margin-bottom:10px;
+color:#111827;
+">
+
+Quiz Completed
+
+</h1>
+
+<p style="
+color:#6b7280;
+font-size:16px;
+">
+
+Review your answers and score below
+
+</p>
+
+</div>
+
+<!-- SCORE BOX -->
+
+<div id="scoreBox"
+
+style="
+
+padding:30px;
+border-radius:24px;
+margin-bottom:30px;
+text-align:center;
+color:white;
+font-size:24px;
+font-weight:bold;
+box-shadow:0 4px 20px rgba(37,99,235,0.3);
+">
+
+</div>
+
+<!-- ANSWER REVIEW -->
+
+<div id="answerReview"></div>
+
+<!-- FOOTER -->
+
+<div style="
+margin-top:30px;
+">
+
+<button
+onclick="closeModal()"
+
+style="
+width:100%;
+padding:18px;
+border:none;
+border-radius:18px;
+background:#111827;
+color:white;
+font-size:16px;
+font-weight:bold;
+cursor:pointer;
+transition:0.3s;
+">
+
+<i class="fa-solid fa-house"></i>
+
+Back To Dashboard
+
+</button>
+
+</div>
+
+</div>
+
+</div>
+
+<style>
+
+@keyframes popup{
+
+from{
+opacity:0;
+transform:scale(0.9);
+}
+
+to{
+opacity:1;
+transform:scale(1);
+}
+
+}
+
+</style>
+<script>
+
+const quizForm =
+document.getElementById("quizForm");
+
+const submitBtn =
+document.getElementById("submitBtn");
+
+const timer =
+document.getElementById("timer");
+
+let alreadySubmitted = false;
+
+/* SUBMIT QUIZ */
+
+quizForm.addEventListener("submit",function(e){
+
+if(alreadySubmitted){
+return;
+}
+
+e.preventDefault();
+
+alreadySubmitted = true;
+
+const questionCards =
+document.querySelectorAll(".question-card");
+
+let score = 0;
+
+let total = questionCards.length;
+
+let resultHTML = "";
+
+questionCards.forEach((card,index)=>{
+
+const correctAnswer =
+card.dataset.correct;
+
+const question =
+card.dataset.question;
+
+const selected =
+card.querySelector("input[type='radio']:checked");
+
+const selectedAnswer =
+selected ? selected.value : "No Answer";
+
+const isCorrect =
+selectedAnswer === correctAnswer;
+
+if(isCorrect){
+score++;
+}
+
+resultHTML += `
+
+<div style="
+border:1px solid #ddd;
+border-radius:16px;
+padding:20px;
+margin-bottom:20px;
+">
+
+<h3 style="
+margin-bottom:15px;
+line-height:1.5;
+">
+
+${index+1}. ${question}
+
+</h3>
+
+<p style="
+margin-bottom:10px;
+font-size:16px;
+">
+
+Your Answer:
+
+<b>
+${selectedAnswer}
+</b>
+
+${
+isCorrect
+
+?
+
+'<i class="fa-solid fa-circle-check" style="color:green;"></i>'
+
+:
+
+'<i class="fa-solid fa-circle-xmark" style="color:red;"></i>'
+
+}
+
+</p>
+
+<p style="
+font-size:16px;
+">
+
+Correct Answer:
+
+<b>
+${correctAnswer}
+</b>
+
+</p>
+
+</div>
+
+`;
+
+});
+
+/* DISPLAY SCORE */
+
+document
+.getElementById("scoreBox")
+.innerHTML = `
+
+<div style="
+font-size:35px;
+margin-bottom:10px;
+">
+
+<i class="fa-solid fa-trophy"
+style="color:gold;"></i>
+
+</div>
+
+Your Score:
+
+<br><br>
+
+<span style="
+font-size:35px;
+color:#2563eb;
+">
+
+${score} / ${total}
+
+</span>
+
+`;
+
+/* DISPLAY ANSWERS */
+
+document
+.getElementById("answerReview")
+.innerHTML = resultHTML;
+
+/* SHOW MODAL */
+
+document
+.getElementById("resultModal")
+.style.display = "flex";
+
+/* SAVE SCORE */
+
+document
+.getElementById("finalScore")
+.value = score;
+
+/* DISABLE BUTTON */
+
+submitBtn.disabled = true;
+
+submitBtn.innerHTML = `
+<i class="fa-solid fa-check"></i>
+Submitted
+`;
+
+});
+
+/* CLOSE MODAL */
+
+function closeModal(){
+
+alreadySubmitted = false;
+
+quizForm.submit();
+
+
+
+}
+
+/* TIMER */
+
+let totalSeconds =
+parseInt("{{ story.question_time_limit|default:'5' }}") * 60;
+
+function updateTimer(){
+
+const minutes =
+Math.floor(totalSeconds / 60);
+
+const seconds =
+totalSeconds % 60;
+
+timer.innerHTML =
+`${minutes}:${seconds < 10 ? '0' : ''}${seconds}`;
+
+if(totalSeconds <= 0){
+
+clearInterval(countdown);
+
+alert("Time is up!");
+
+if(alreadySubmitted === false){
+
+const questionCards =
+document.querySelectorAll(".question-card");
+
+let score = 0;
+
+questionCards.forEach((card)=>{
+
+const correctAnswer =
+card.dataset.correct;
+
+const selected =
+card.querySelector("input[type='radio']:checked");
+
+const selectedAnswer =
+selected ? selected.value : "No Answer";
+
+if(selectedAnswer === correctAnswer){
+score++;
+}
+
+});
+
+document
+.getElementById("finalScore")
+.value = score;
+
+alreadySubmitted = false;
+
+quizForm.submit();
+
+}
+
+return;
+
+}
+
+totalSeconds--;
+
+}
+
+updateTimer();
+
+const countdown =
+setInterval(updateTimer,1000);
+
+</script>
+</body>
+</html>
